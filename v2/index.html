@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d2c">
+<title>BORAH ONE 2.0</title>
+
+<style>
+:root {
+  --green:#123d2c;
+  --gold:#d6ad55;
+  --white:#ffffff;
+  --bg:#f3f6f3;
+  --text:#20342b;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header {
+  background:var(--green);
+  color:white;
+  padding:22px 16px;
+  text-align:center;
+}
+.logo {
+  font-size:29px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:var(--gold);
+}
+.tagline {
+  font-size:12px;
+  margin-top:6px;
+}
+.container {
+  max-width:480px;
+  margin:25px auto;
+  padding:15px;
+}
+.card {
+  background:white;
+  padding:24px;
+  border-radius:16px;
+  box-shadow:0 5px 20px #00000010;
+}
+h2 { margin-top:0; }
+select,input,button {
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border-radius:9px;
+  border:1px solid #d5ddd7;
+  font-size:15px;
+}
+button {
+  background:var(--green);
+  color:white;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled { opacity:.5; }
+.gold { color:var(--gold); }
+.note {
+  font-size:12px;
+  color:#66756b;
+  line-height:1.6;
+}
+#message {
+  font-size:13px;
+  margin-top:10px;
+  line-height:1.5;
+}
+footer {
+  text-align:center;
+  padding:20px;
+  font-size:12px;
+  color:#718077;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">BORAH ONE</div>
+  <div class="tagline">One App. Every Account.</div>
+  <div class="tagline gold">Version 2.0</div>
+</header>
+
+<main class="container">
+  <div class="card">
+
+    <label id="languageLabel">Select Language</label>
+    <select id="language">
+      <option value="as">অসমীয়া</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+
+    <h2 id="welcome">Welcome to BORAH ONE</h2>
+    <p class="note" id="intro">
+      Smart Accounting & Business Management
+    </p>
+
+    <label id="phoneLabel">Mobile Number</label>
+    <input
+      id="phone"
+      type="tel"
+      inputmode="numeric"
+      maxlength="10"
+      placeholder="10 digit mobile number"
+    >
+
+    <button id="sendBtn">Send OTP</button>
+
+    <div id="otpArea" hidden>
+      <label id="otpLabel">Enter 6 digit OTP</label>
+      <input
+        id="otp"
+        type="text"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="Enter OTP"
+      >
+      <button id="verifyBtn">Verify OTP & Login</button>
+    </div>
+
+    <div id="message" role="status"></div>
+
+    <p class="note" id="security">
+      Your account will be protected by mobile OTP.
+      Never share your OTP with anyone.
+    </p>
+
+  </div>
+</main>
+
+<footer>
+  BORAH ONE 2.0 · BY BORAH
+</footer>
+
+<script type="module">
+import { createClient }
+from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+/* Supabase project settings */
+const SUPABASE_URL =
+"https://bgqtmlnkgmyzmcvqjynl.supabase.co";
+
+/* Paste your Supabase Publishable Key below */
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const translations = {
+  as: {
+    language:"ভাষা বাছনি কৰক",
+    welcome:"BORAH ONE-লৈ স্বাগতম",
+    intro:"স্মাৰ্ট হিচাপ-নিকাচ আৰু ব্যৱসায় ব্যৱস্থাপনা",
+    phone:"মোবাইল নম্বৰ",
+    send:"OTP পঠিয়াওক",
+    otp:"৬ সংখ্যাৰ OTP লিখক",
+    verify:"OTP পৰীক্ষা কৰি Login কৰক",
+    security:"আপোনাৰ একাউণ্ট মোবাইল OTP-ৰে সুৰক্ষিত থাকিব। OTP কাকো নিদিব।",
+    invalid:"অনুগ্ৰহ কৰি ১০ সংখ্যাৰ সঠিক মোবাইল নম্বৰ দিয়ক।",
+    pending:"OTP সেৱা এতিয়াও সম্পূৰ্ণৰূপে সংযোগ কৰা হোৱা নাই। Supabase Phone Provider ছেটআপ কৰিব লাগিব।",
+    sent:"OTP পঠিওৱাৰ অনুৰোধ গ্ৰহণ কৰা হৈছে।",
+    wrong:"OTP পৰীক্ষা কৰিব পৰা নগ'ল। নম্বৰ আৰু OTP পুনৰ পৰীক্ষা কৰক।",
+    success:"Login সফল হৈছে।"
+  },
+  en: {
+    language:"Select Language",
+    welcome:"Welcome to BORAH ONE",
+    intro:"Smart Accounting & Business Management",
+    phone:"Mobile Number",
+    send:"Send OTP",
+    otp:"Enter 6 digit OTP",
+    verify:"Verify OTP & Login",
+    security:"Your account is protected by mobile OTP. Never share your OTP.",
+    invalid:"Please enter a valid 10-digit mobile number.",
+    pending:"OTP service is not fully configured yet. Supabase Phone Provider setup is required.",
+    sent:"OTP request submitted.",
+    wrong:"OTP verification failed. Check your number and OTP.",
+    success:"Login successful."
+  },
+  hi: {
+    language:"भाषा चुनें",
+    welcome:"BORAH ONE में आपका स्वागत है",
+    intro:"स्मार्ट अकाउंटिंग और बिजनेस मैनेजमेंट",
+    phone:"मोबाइल नंबर",
+    send:"OTP भेजें",
+    otp:"6 अंकों का OTP दर्ज करें",
+    verify:"OTP सत्यापित करें और लॉगिन करें",
+    security:"आपका खाता मोबाइल OTP से सुरक्षित रहेगा। OTP किसी को न बताएं।",
+    invalid:"कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।",
+    pending:"OTP सेवा अभी पूरी तरह कॉन्फ़िगर नहीं है। Supabase Phone Provider सेटअप आवश्यक है।",
+    sent:"OTP अनुरोध भेज दिया गया है।",
+    wrong:"OTP सत्यापन विफल हुआ। नंबर और OTP जाँचें।",
+    success:"लॉगिन सफल हुआ।"
+  }
+};
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, color="#294b37") {
+  $("message").textContent = message;
+  $("message").style.color = color;
+}
+
+function setLanguage(lang) {
+  const t = translations[lang];
+  $("languageLabel").textContent = t.language;
+  $("welcome").textContent = t.welcome;
+  $("intro").textContent = t.intro;
+  $("phoneLabel").textContent = t.phone;
+  $("sendBtn").textContent = t.send;
+  $("otpLabel").textContent = t.otp;
+  $("verifyBtn").textContent = t.verify;
+  $("security").textContent = t.security;
+  showMessage("");
+}
+
+$("language").addEventListener("change", e => {
+  setLanguage(e.target.value);
+});
+
+setLanguage("as");
+
+let supabase = null;
+
+if (SUPABASE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE") {
+  supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+$("sendBtn").addEventListener("click", async () => {
+  const lang = $("language").value;
+  const t = translations[lang];
+  const phone = $("phone").value.trim();
+
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    showMessage(t.invalid, "red");
+    return;
+  }
+
+  if (!supabase) {
+    showMessage(t.pending, "#a05b00");
+    return;
+  }
+
+  $("sendBtn").disabled = true;
+
+  try {
+    const { error } = await supabase.auth.signInWithOtp({
+      phone: "+91" + phone
+    });
+
+    if (error) throw error;
+
+    $("otpArea").hidden = false;
+    showMessage(t.sent, "green");
+
+  } catch (error) {
+    showMessage(error.message, "red");
+  } finally {
+    $("sendBtn").disabled = false;
+  }
+});
+
+$("verifyBtn").addEventListener("click", async () => {
+  const lang = $("language").value;
+  const t = translations[lang];
+  const phone = $("phone").value.trim();
+  const token = $("otp").value.trim();
+
+  if (!supabase) {
+    showMessage(t.pending, "#a05b00");
+    return;
+  }
+
+  if (!/^[0-9]{6}$/.test(token)) {
+    showMessage(t.wrong, "red");
+    return;
+  }
+
+  $("verifyBtn").disabled = true;
+
+  try {
+    const { error } = await supabase.auth.verifyOtp({
+      phone: "+91" + phone,
+      token,
+      type: "sms"
+    });
+
+    if (error) throw error;
+
+    showMessage(t.success, "green");
+
+  } catch (error) {
+    showMessage(error.message, "red");
+  } finally {
+    $("verifyBtn").disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
