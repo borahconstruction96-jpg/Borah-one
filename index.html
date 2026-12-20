@@ -77,18 +77,48 @@
     ⇅ Language Order
   </button>
 </div>
-
-<div id="languageOrderPanel" class="language-order-panel hidden">
-  <div class="row">
-    <strong>Arrange Languages</strong>
-    <button type="button" id="hideLanguageOrder">×</button>
-  </div>
   <p class="muted">Move languages up or down.</p>
   <div id="languageOrderList"></div>
+
+<div id="app" class="hidden">
+<header class="top">
+<div class="brand">
+<div><strong>BORAH ONE</strong><small>BY BORAH</small></div>
+<div class="tag">₹ INR ONLY</div>
+</div>
+
+<div class="balance">
+<label id="balanceLabel">TOTAL BALANCE · PERSONAL</label>
+<h1 id="totalBalance">₹0.00</h1>
+</div>
+
+<div class="switches">
+<button class="active" data-account="Personal">Personal</button>
+<button data-account="Business">Business</button>
+</div>
+
+<div class="language-tools">
+<label for="appLanguage">🌐 Language</label>
+<select id="appLanguage">
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+<option value="as">অসমীয়া</option>
+</select>
+<button class="language-order-btn" id="showLanguageOrder">
+⇅ Language Order
+</button>
+</div>
+
+<div id="languageOrderPanel" class="language-order-panel hidden">
+<div class="row">
+<strong>Arrange Languages</strong>
+<button type="button" id="hideLanguageOrder">×</button>
+</div>
+<p class="muted">Move languages up or down.</p>
+<div id="languageOrderList"></div>
 </div>
 
 </header>
-<main class="wrap">
 
 <main class="wrap">
 <section id="homeView" class="view active"><div class="grid"><div class="stat"><label>Total Income</label><strong class="green" id="incomeTotal">₹0.00</strong></div><div class="stat"><label>Total Expense</label><strong class="red" id="expenseTotal">₹0.00</strong></div></div><div class="section-title">Quick Actions</div><div class="actions"><button class="action" data-add="income"><span>＋</span>Income</button><button class="action" data-add="expense"><span>－</span>Expense</button><button class="action" id="quickProject"><span>▦</span>Project</button></div><div class="section-title">Recent Transactions</div><div class="panel" id="recentList"><div class="empty">No transactions yet. Add your first entry.</div></div></section>
@@ -103,30 +133,47 @@ const enc=new TextEncoder(),dec=new TextDecoder();const b64=b=>btoa(String.fromC
 async function derive(pin,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encryptData(data){const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},pinKey,enc.encode(JSON.stringify(data)));return {version:1,iv:b64(iv),data:b64(cipher)}}
 async function decryptData(box){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(box.iv)},pinKey,un64(box.data));return JSON.parse(dec.decode(plain))} 
+
 async function save(){
-  const vault = JSON.stringify(await encryptData(db));
-
-  // Main encrypted data
-  localStorage.setItem('borahOneVault', vault);
-
-  // Automatic encrypted backup on this device
-  const backup = {
-    app: 'BORAH ONE',
-    backupVersion: 1,
-    salt: localStorage.getItem('borahOneSalt'),
-    vault: vault,
-    created: new Date().toISOString()
-  };
-
   try {
-    localStorage.setItem(
-      'borahOneAutoBackup',
-      JSON.stringify(backup)
-    );
+    // Encrypt current app data
+    const encryptedData = await encryptData(db);
+    const vault = JSON.stringify(encryptedData);
+
+    // Save main encrypted data
+    localStorage.setItem('borahOneVault', vault);
+
+    // Create automatic encrypted backup
+    const backup = {
+      app: 'BORAH ONE',
+      backupVersion: 1,
+      salt: localStorage.getItem('borahOneSalt'),
+      vault: vault,
+      created: new Date().toISOString()
+    };
+
+    // Save automatic backup
+    try {
+      localStorage.setItem(
+        'borahOneAutoBackup',
+        JSON.stringify(backup)
+      );
+    } catch(error) {
+      console.warn(
+        'Automatic backup could not be saved:',
+        error
+      );
+    }
+
+    return true;
+
   } catch(error) {
-    console.warn('Automatic backup could not be saved:', error);
+    console.error('BORAH ONE save failed:', error);
+    alert('Data save failed. Please try again.');
+    return false;
   }
 }
+  
 
 function showAuth(){const exists=!!localStorage.getItem('borahOneSalt');$('#setupArea').classList.toggle('hidden',exists);$('#loginArea').classList.toggle('hidden',!exists)}
 async function setup(){let p=$('#newPin').value,c=$('#confirmPin').value;if(!/^\d{4,8}$/.test(p)||p!==c)return toast('Enter matching 4–8 digit PINs.');let salt=crypto.getRandomValues(new Uint8Array(16));localStorage.setItem('borahOneSalt',b64(salt));pinKey=await derive(p,salt);db={transactions:[],projects:[],labour:[]};await save();enterApp()}
